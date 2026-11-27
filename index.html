@@ -696,7 +696,8 @@ const cur=$('cxr'),dlg=$('cxd'),cdb=$('cxb'),cdt=$('cxt');
 if(!cur||!dlg||!cdb||!cdt)return;
 let view='',vm=-1,ex=null,rs=null,lv=false,rst=false,msg='';
 const API='https://kjooifexcxnvsafnfaoh.supabase.co/rest/v1/rpc/',AK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imtqb29pZmV4Y3hudnNhZm5mYW9oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQ2ODk3NzEsImV4cCI6MjExMDI2NTc3MX0.I9Pp7-Et33pev81GewhM7yi78y4Xb_YgE8FXyx0hReA';
-const ERR={credenciais_invalidas:'E-mail ou senha incorretos.',muitas_tentativas:'Muitas tentativas. Aguarde 15 minutos e tente de novo.',email_em_uso:'Este e-mail já tem conta. Use "Já tenho conta".',dados_invalidos:'Confira os dados: nome com 3 letras ou mais, e-mail válido e senha de 6 a 72 caracteres.',sessao_invalida:'Sua sessão expirou. Entre de novo.',aguarde:'Aguarde 45 segundos antes de refazer esta prova.',modulo_bloqueado:'Conclua o módulo anterior com 70% para fazer esta prova.'};
+const EF='https://kjooifexcxnvsafnfaoh.supabase.co/functions/v1/course-email';
+const ERR={email_nao_confirmado:'Confirme seu e-mail para liberar o curso.',credenciais_invalidas:'E-mail ou senha incorretos.',muitas_tentativas:'Muitas tentativas. Aguarde 15 minutos e tente de novo.',email_em_uso:'Este e-mail já tem conta. Use "Já tenho conta".',dados_invalidos:'Confira os dados: nome com 3 letras ou mais, e-mail válido e senha de 6 a 72 caracteres.',sessao_invalida:'Sua sessão expirou. Entre de novo.',aguarde:'Aguarde 45 segundos antes de refazer esta prova.',modulo_bloqueado:'Conclua o módulo anterior com 70% para fazer esta prova.'};
 async function rpc(fn,args){
  let r;try{r=await fetch(API+fn,{method:'POST',headers:{'apikey':AK,'Authorization':'Bearer '+AK,'Content-Type':'application/json'},body:JSON.stringify(args)})}catch(e){throw new Error('Sem conexão com o servidor do curso. Verifique a internet e tente de novo.')}
  let j=null;try{j=await r.json()}catch(e){}
@@ -704,10 +705,19 @@ async function rpc(fn,args){
  return j;
 }
 const tok=()=>S.g('cu|tk');
+const EEF={aguarde:'Aguarde 1 minuto para pedir outro e-mail.',limite_envios:'Limite de reenvios atingido. Fale com o canal para liberar sua conta.',email_nao_configurado:'O envio de e-mails ainda não está ativo. Tente mais tarde.',falha_envio:'Não foi possível enviar o e-mail agora. Tente de novo em instantes.'};
+async function sendConf(){
+ try{const r=await fetch(EF,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:tok()})});
+  const j=await r.json().catch(()=>({}));
+  if(r.ok)return j.already?'Seu e-mail já está confirmado.':'E-mail enviado. Confira sua caixa de entrada e também o spam.';
+  return EEF[j.error]||'Não foi possível enviar agora. Tente de novo em instantes.';
+ }catch(e){return 'Sem conexão com o servidor do curso. Tente de novo.'}
+}
 const enr=()=>tok()?{n:S.g('cu|nm')}:null;
 function sync(st){
  for(let i=0;i<N;i++){S.s('cu|m|'+CM[i].id,'');S.s('cu|a|'+CM[i].id,'')}
  if(st&&st.name)S.s('cu|nm',st.name);
+ S.s('cu|cf',st&&st.confirmed?'1':'');S.s('cu|em',(st&&st.email)||'');
  (st&&st.progress||[]).forEach(p=>{const i=p.module-1;if(i>=0&&i<N){S.s('cu|m|'+CM[i].id,String(p.best));S.s('cu|a|'+CM[i].id,String(p.attempts))}});
 }
 function dropLocal(){S.k().filter(k=>k.indexOf('cu|')===0).forEach(k=>S.s(k,''))}
@@ -747,7 +757,16 @@ function renderCur(){
 <p>Um curso em módulos para quem quer estudar teologia de verdade. Ele é <b>opcional</b>: só abre para quem se matricula e decide fazê-lo.</p>
 <div class="cxf"><span>📚 ${N} módulos em ordem</span><span>📝 10 questões por módulo</span><span>🔠 5 alternativas cada</span><span>✅ Aprovação com 70%</span>${CNT!==null?`<span>👥 ${CNT.toLocaleString('pt-BR')} ${CNT===1?'aluno inscrito':'alunos inscritos'}</span>`:''}</div>
 <p><button type="button" class="btn" id="cxen">🔓 Quero fazer o curso</button></p>
+<div class="cxmsg" role="status" aria-live="polite">${esc(msg)}</div>
 <details class="cxgr"><summary><span>Grade do curso</span>Ver os ${N} módulos</summary><ol>${CM.map(m=>`<li>${esc(m.t)}</li>`).join('')}</ol></details></div>`;
+  return;
+ }
+ if(S.g('cu|cf')!=='1'){
+  cur.innerHTML=`<div class="cxb"><div class="cxhd"><h3>🎓 Curso de Teologia</h3><small>Conta criada${e.n?' · '+esc(e.n):''}</small></div>
+<p><b>📧 Confirme seu e-mail para liberar o curso.</b></p>
+<p>Enviamos um link para <b>${esc(S.g('cu|em'))}</b>. Abra o e-mail, toque em “Confirmar meu e-mail” e volte aqui. Se não encontrar, olhe também a caixa de spam.</p>
+<div class="cxa"><button type="button" class="btn" data-a="cf-check">✅ Já confirmei</button><button type="button" class="btn o" data-a="cf-resend">Reenviar e-mail</button><button type="button" class="btn o" data-a="cf-out">Sair da conta</button></div>
+<div class="cxmsg" id="cxmsg" role="status" aria-live="polite">${esc(msg)}</div></div>`;
   return;
  }
  const d=done(),p=Math.round(d*100/N),nx=nxt();
@@ -762,6 +781,9 @@ function renderCur(){
 cur.addEventListener('click',e=>{
  const t=e.target.closest('button');if(!t)return;
  if(t.id==='cxen'){openDlg('enr');return}
+ if(t.dataset.a==='cf-check'){t.disabled=true;rpc('course_me',{p_token:tok()}).then(st=>{sync(st);msg=S.g('cu|cf')==='1'?'':'Ainda não encontramos a confirmação. Abra o link do e-mail e tente de novo.';renderCur()}).catch(e=>{msg=e.message;renderCur()});return}
+ if(t.dataset.a==='cf-resend'){t.disabled=true;msg='Enviando...';const mm=$('cxmsg');if(mm)mm.textContent=msg;sendConf().then(m=>{msg=m;renderCur()});return}
+ if(t.dataset.a==='cf-out'){const t0=tok();dropLocal();msg='';renderCur();if(t0)rpc('course_logout',{p_token:t0}).catch(()=>{});return}
  if(t.dataset.m!==undefined){
   const i=+t.dataset.m;
   if(!unlocked(i)){msg=`🔒 Conclua o módulo ${i} (${CM[i-1].t}) com pelo menos 70% para liberar este módulo.`;const mm=$('cxmsg');if(mm)mm.textContent=msg;return}
@@ -784,6 +806,7 @@ function vEnr(){const nw=em==='new';return `<p>O curso é <b>opcional</b> e grat
 <li>Para ser aprovado é preciso acertar pelo menos <b>7 de 10 (70%)</b>.</li>
 <li>Você <b>não vê quais respostas estão certas</b>: a prova é corrigida no servidor e o resultado mostra a porcentagem.</li>
 <li>Você pode refazer a prova (com 45 segundos de intervalo). Vale o melhor resultado.</li>
+<li>Você recebe um <b>e-mail de confirmação</b>: o curso é liberado quando você toca no link.</li>
 <li>Seu progresso fica salvo na sua conta e acompanha você em qualquer aparelho.</li></ul>
 <div class="cxch"><b>📣 Inscreva-se em um dos nossos canais</b><p>Para acessar o curso, inscreva-se (ou siga) em <b>pelo menos um</b> canal. É grátis e ajuda o ministério a continuar.</p><div class="cxfl">${Object.keys(CHN).map(k=>`<a class="cxl" href="${CHN[k][1]}" target="_blank" rel="noopener">${IK[k]}${CHN[k][0]}</a>`).join('')}</div>
 <label class="cxnm">Canal em que me inscrevi<select id="cxsel"><option value="">Escolha o canal</option>${Object.keys(CHN).map(k=>`<option value="${k}">${CHN[k][0]}</option>`).join('')}</select></label>
@@ -928,7 +951,7 @@ cdb.addEventListener('click',e=>{
   const email=($('cxem').value||'').trim(),pw=$('cxpw').value||'',nm=nw?($('cxnm').value||'').trim():'';
   busy=true;t.disabled=true;box.textContent='Conectando...';
   (nw?rpc('course_signup',{p_name:nm,p_email:email,p_password:pw}):rpc('course_login',{p_email:email,p_password:pw})).then(r=>{
-   dropLocal();S.s('cu|tk',r.token);S.s('cu|ch',$('cxsel').value);sync(r.state);msg='';busy=false;hide();cur.scrollIntoView({behavior:rm.matches?'auto':'smooth',block:'start'});
+   dropLocal();S.s('cu|tk',r.token);S.s('cu|ch',$('cxsel').value);sync(r.state);msg='';busy=false;if(nw){msg='Enviando o e-mail de confirmação...';sendConf().then(m=>{msg=m;renderCur()})}hide();cur.scrollIntoView({behavior:rm.matches?'auto':'smooth',block:'start'});
   }).catch(e=>{busy=false;t.disabled=false;box.textContent=e.message});
   return;
  }
@@ -966,6 +989,7 @@ dlg.addEventListener('click',e=>{
 });
 dlg.addEventListener('cancel',e=>{e.preventDefault();closeDlg()});
 dlg.addEventListener('close',()=>{view='';ex=null;rs=null;lv=false;renderCur()});
+try{const q=new URLSearchParams(location.search).get('confirmado');if(q!==null){history.replaceState(null,'',location.pathname+location.hash);msg=q==='1'?(tok()?'✅ E-mail confirmado! Seu curso está liberado.':'✅ E-mail confirmado! Entre na sua conta para começar o curso.'):'⚠️ Link inválido ou vencido. Entre na sua conta e peça o reenvio do e-mail.'}}catch(e){}
 renderCur();
 rpc('course_count',{}).then(n=>{if(typeof n!=='number')return;CNT=n;const el=document.getElementById('stn');if(el){el.firstElementChild.textContent=n.toLocaleString('pt-BR');el.lastChild.textContent=n===1?'aluno inscrito no curso':'alunos inscritos no curso';el.hidden=false}renderCur()}).catch(()=>{});
 if(tok())rpc('course_me',{p_token:tok()}).then(st=>{sync(st);renderCur()}).catch(e=>{if(e.code==='sessao_invalida'){S.s('cu|tk','');renderCur()}});
