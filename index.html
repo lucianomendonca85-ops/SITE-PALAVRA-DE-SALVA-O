@@ -286,7 +286,7 @@ footer{padding-bottom:104px}
 <img class="lg" alt="Logo do Canal Palavra de Salvação">
 <h1 class="au">Palavra de Salvação</h1>
 <p class="tg"><q>Pregando a Palavra de Deus e anunciando a salvação em Jesus Cristo.</q></p><p class="sub">Aprenda, estude e medite na Palavra de Deus. Leia a Bíblia livro por livro, aprofunde-se na teologia básica e guarde suas anotações.</p>
-<a class="btn" href="#biblia">Ler a Bíblia</a><a class="btn o" href="#teologia">Estudar teologia</a><button type="button" class="btn o" onclick="cn()" aria-haspopup="dialog">📣 Siga o canal</button><a class="btn o" id="ct" href="#inicio" hidden></a><p id="pg" hidden></p>
+<a class="btn" href="#biblia">Ler a Bíblia</a><a class="btn o" href="#teologia">Estudar teologia</a><button type="button" class="btn o" onclick="cn()" aria-haspopup="dialog">📣 Siga o canal</button><a class="btn o" id="ct" href="#inicio" hidden></a><button type="button" class="btn o" id="shs">🔗 Compartilhar o site</button><p id="pg" hidden></p>
 <p id="vd"></p><div class="st"><div><b class="au">66</b>livros</div><div><b class="au">1.189</b>capítulos</div><div><b class="au">15</b>temas</div><div><b class="au">6</b>estudos</div><i style="flex-basis:100%;height:0" aria-hidden="true"></i><a href="#teologia" id="stn" class="neon" hidden aria-live="polite"><span class="ld" aria-hidden="true"></span><b aria-hidden="true">0</b><span class="tx"><strong></strong><small></small></span></a></div>
 </div>
 
@@ -1104,5 +1104,20 @@ function adm(){if(location.hash!=='#admin-live')return;var pin=prompt('PIN do ca
 window.addEventListener('hashchange',adm);adm();
 window.qbest=function(pc,n){var h='';try{if(n>=10){var o=parseInt(localStorage.getItem('ps|qb')||'-1',10);if(pc>o){localStorage.setItem('ps|qb',String(pc));h=o>=0?'🎉 Novo recorde: '+pc+'% (antes '+o+'%)':'🏅 Primeiro recorde: '+pc+'%'}else h='🏅 Seu recorde: '+o+'%'}}catch(e){}return h?'<p class="qbest">'+h+'</p>':''};
 window.qsh=function(a,n){var m='Acertei '+a+' de '+n+' no Quiz Bíblico do Palavra de Salvação! 📖 Será que você acerta mais? '+location.href.split('#')[0]+'#quiz';if(navigator.share)navigator.share({text:m}).catch(function(){});else window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank')};
+}catch(e){}})()</script>
+<style>#tr{margin:auto;box-sizing:border-box;border:1.5px solid #ffd45e;border-radius:18px;background:#0a1226;color:#fff4c9;padding:20px;width:min(440px,92vw)}#tr::backdrop{background:rgba(0,0,0,.65)}#tr h3{margin:0 0 6px;font-size:21px;color:#ffd45e}#tr p{margin:6px 0 12px;font-size:16px;line-height:1.5}#tr .dots{display:flex;gap:6px;justify-content:center;margin:6px 0 12px}#tr .dots i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25)}#tr .dots i.on{background:#ffd45e}#tr .row{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap}#tr .btn{margin:0;padding:10px 20px;font-size:15px}#tr .btn.o{color:#fff4c9}#tr .tem{font-size:40px;display:block;text-align:center}</style>
+<dialog id="tr" aria-label="Visita guiada"><span class="tem" id="tre" aria-hidden="true"></span><h3 id="trh"></h3><p id="trp"></p><div class="dots" id="trd" aria-hidden="true"></div><div class="row"><button type="button" class="btn o" id="trs">Pular</button><button type="button" class="btn" id="trn">Próximo</button></div></dialog>
+<script>(function(){try{
+var T=[['👋','Bem-vindo(a)!','Este é o site do Canal Palavra de Salvação: um lugar para ler, estudar e meditar na Palavra. Em poucos passos você conhece tudo.','#inicio'],['📖','Leia a Bíblia','Escolha qualquer um dos 66 livros, veja o resumo, marque capítulos como lidos e guarde suas anotações.','#biblia'],['📅','Desafio de 7 dias','Uma semana de leitura guiada, com pergunta para meditar a cada dia e um selo para compartilhar no final.','#desafio'],['🎓','Curso de Teologia','27 módulos gratuitos, com prova e certificado de conclusão. Crie sua conta e estude no seu ritmo.','#teologia'],['🔍','Ache tudo rápido','Use a lupa no topo para buscar estudos, temas e módulos, e o botão ❓ Dúvidas se precisar de ajuda.','#inicio']];
+var d=document.getElementById('tr'),i=0;
+function r(){var t=T[i];document.getElementById('tre').textContent=t[0];document.getElementById('trh').textContent=t[1];document.getElementById('trp').textContent=t[2];document.getElementById('trd').innerHTML=T.map(function(_,k){return '<i class="'+(k===i?'on':'')+'"></i>'}).join('');document.getElementById('trn').textContent=i===T.length-1?'Começar ✔':'Próximo'}
+function done(){try{localStorage.setItem('ps|tour','1')}catch(e){}d.close()}
+document.getElementById('trn').onclick=function(){if(i>=T.length-1){done();return}i++;r();var h=T[i][3];if(h&&h!=='#inicio'){var el=document.querySelector(h);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}};
+document.getElementById('trs').onclick=done;d.addEventListener('cancel',function(){try{localStorage.setItem('ps|tour','1')}catch(e){}});
+window.tour=function(){i=0;r();if(!d.open)d.showModal();window.scrollTo(0,0)};
+var seen=false;try{seen=localStorage.getItem('ps|tour')==='1'}catch(e){seen=true}
+if(!seen&&!location.hash&&matchMedia&&!/bot|crawl|headless/i.test(navigator.userAgent))setTimeout(function(){if(!document.querySelector('dialog[open]')&&!location.hash)window.tour()},3500);
+var sh=document.getElementById('shs');if(sh)sh.onclick=function(){var u=location.href.split('#')[0],m='Conheça o site do Canal Palavra de Salvação: Bíblia, estudos, curso de teologia gratuito e desafio de 7 dias de leitura. 📖';if(navigator.share)navigator.share({title:'Palavra de Salvação',text:m,url:u}).catch(function(){});else window.open('https://wa.me/?text='+encodeURIComponent(m+' '+u),'_blank')};
+var f=document.querySelector('footer');if(f){var a=document.createElement('p');a.innerHTML='<a href="#inicio" id="trf">Ver a visita guiada de novo</a>';f.appendChild(a);document.getElementById('trf').onclick=function(e){e.preventDefault();window.tour()}}
 }catch(e){}})()</script>
 </body></html>
