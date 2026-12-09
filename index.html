@@ -827,7 +827,7 @@ function vEnr(){const nw=em==='new';return `<p>O curso é <b>opcional</b> e grat
 <li>Para ser aprovado é preciso acertar pelo menos <b>7 de 10 (70%)</b>.</li>
 <li>Você <b>não vê quais respostas estão certas</b>: a prova é corrigida no servidor e o resultado mostra a porcentagem.</li>
 <li>Você pode refazer a prova (com 45 segundos de intervalo). Vale o melhor resultado.</li>
-<li>Você recebe um <b>e-mail de confirmação</b>: o curso é liberado quando você toca no link.</li>
+<li>O curso é liberado <b>logo depois do cadastro</b>. Guarde seu e-mail e sua senha para entrar de outro aparelho.</li>
 <li>Seu progresso fica salvo na sua conta e acompanha você em qualquer aparelho.</li></ul>
 <div class="cxch"><b>📣 Inscreva-se em um dos nossos canais</b><p>Para acessar o curso, inscreva-se (ou siga) em <b>pelo menos um</b> canal. É grátis e ajuda o ministério a continuar.</p><div class="cxfl">${Object.keys(CHN).map(k=>`<a class="cxl" href="${CHN[k][1]}" target="_blank" rel="noopener">${IK[k]}${CHN[k][0]}</a>`).join('')}</div>
 <label class="cxnm">Canal em que me inscrevi<select id="cxsel"><option value="">Escolha o canal</option>${Object.keys(CHN).map(k=>`<option value="${k}">${CHN[k][0]}</option>`).join('')}</select></label>
@@ -974,7 +974,7 @@ cdb.addEventListener('click',e=>{
   const email=($('cxem').value||'').trim(),pw=$('cxpw').value||'',nm=nw?($('cxnm').value||'').trim():'';
   busy=true;t.disabled=true;box.textContent='Conectando...';
   (nw?rpc('course_signup',{p_name:nm,p_email:email,p_password:pw}):rpc('course_login',{p_email:email,p_password:pw})).then(r=>{
-   dropLocal();S.s('cu|tk',r.token);S.s('cu|ch',$('cxsel').value);sync(r.state);msg='';busy=false;if(nw){msg='Enviando o e-mail de confirmação...';sendConf().then(m=>{msg=m;renderCur()})}hide();cur.scrollIntoView({behavior:rm.matches?'auto':'smooth',block:'start'});
+   dropLocal();S.s('cu|tk',r.token);S.s('cu|ch',$('cxsel').value);sync(r.state);msg='';busy=false;if(nw&&!(r.state&&r.state.confirmed)){msg='Enviando o e-mail de confirmação...';sendConf().then(m=>{msg=m;renderCur()})}hide();cur.scrollIntoView({behavior:rm.matches?'auto':'smooth',block:'start'});
   }).catch(e=>{busy=false;t.disabled=false;box.textContent=e.message});
   return;
  }
@@ -1053,5 +1053,27 @@ a.concat(b).slice(0,30).forEach(function(x){var li=document.createElement('li'),
 var raw=i.value.trim(),li2=document.createElement('li'),l2=document.createElement('a');l2.target='_blank';l2.rel='noopener';l2.href='https://www.biblegateway.com/quicksearch/?quicksearch='+encodeURIComponent(raw)+'&version=ARC';l2.innerHTML='<b></b><br><small>Abre em outra aba (BibleGateway, Almeida Revista e Corrigida)</small>';l2.firstChild.textContent='📖 Buscar “'+raw+'” no texto da Bíblia';li2.appendChild(l2);r.insertBefore(li2,r.firstChild)}
 document.getElementById('sq').onclick=function(){d.showModal();i.value='';r.innerHTML='';i.focus()};
 i.oninput=run;d.addEventListener('click',function(e){if(e.target===d)d.close()});
+}catch(e){}})()</script>
+<style>#shb{margin:14px auto 0;display:block}#sv{border:1.5px solid #ffd45e;border-radius:16px;background:#0a1226;color:#fff4c9;padding:14px;width:min(440px,94vw);max-height:92vh;overflow:auto;text-align:center}#sv::backdrop{background:rgba(0,0,0,.65)}#sv canvas{width:100%;height:auto;border-radius:12px;display:block;margin:0 auto 10px}#sv .btn{padding:10px 18px;margin:3px;font-size:15px}#sv .cxa{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}</style>
+<dialog id="sv" aria-label="Compartilhar versículo"><canvas id="svc" width="1080" height="1350" role="img" aria-label="Imagem do versículo do dia"></canvas><div class="cxa"><button type="button" class="btn" id="svs">📤 Compartilhar</button><a class="btn o" id="svw" target="_blank" rel="noopener">WhatsApp</a><button type="button" class="btn o" id="svd">⬇ Baixar</button><button type="button" class="btn o" id="svx">Fechar</button></div><p id="svm" style="font-size:14px;margin:8px 0 0" role="status"></p></dialog>
+<script>(function(){try{
+var vd=document.getElementById('vd');if(!vd)return;
+var bt=document.createElement('button');bt.type='button';bt.id='shb';bt.className='btn o';bt.textContent='📤 Compartilhar este versículo';vd.parentNode.insertBefore(bt,vd.nextSibling);
+var d=document.getElementById('sv'),cv=document.getElementById('svc'),msg=document.getElementById('svm'),txt='',ref='';
+function wrap(g,t,x,y,w,lh){var ws=t.split(' '),l='',ys=[];ws.forEach(function(p){var n=l?l+' '+p:p;if(g.measureText(n).width>w&&l){ys.push(l);l=p}else l=n});ys.push(l);ys.forEach(function(z,i){g.fillText(z,x,y+i*lh)});return y+ys.length*lh}
+function draw(){var g=cv.getContext('2d'),W=1080,H=1350;var gr=g.createRadialGradient(W/2,H*.3,60,W/2,H*.4,H);gr.addColorStop(0,'#27479a');gr.addColorStop(.55,'#0b1530');gr.addColorStop(1,'#060a16');g.fillStyle=gr;g.fillRect(0,0,W,H);
+g.strokeStyle='#e0ae4a';g.lineWidth=6;g.strokeRect(36,36,W-72,H-72);g.lineWidth=2;g.strokeRect(54,54,W-108,H-108);
+var im=document.querySelector('footer img.lg');if(im&&im.complete&&im.naturalWidth){var s=210,r=im.naturalWidth/im.naturalHeight;g.drawImage(im,W/2-s*r/2,100,s*r,s)}
+g.textAlign='center';g.fillStyle='#e0ae4a';g.font='bold 30px Georgia,serif';g.fillText('VERSÍCULO DO DIA',W/2,380);
+var sz=60,lines;g.fillStyle='#fff8dc';do{g.font='italic '+sz+'px Georgia,serif';var ws=txt.split(' '),l='',n=0;ws.forEach(function(p){var q=l?l+' '+p:p;if(g.measureText(q).width>W-240&&l){n++;l=p}else l=q});n++;lines=n;sz-=2}while(lines*(sz+22)>620&&sz>30);
+var y=wrap(g,'“'+txt+'”',W/2,540,W-240,sz+22);g.fillStyle='#f6d77c';g.font='bold 46px Georgia,serif';g.fillText(ref,W/2,y+50);
+g.fillStyle='#c9d2ea';g.font='28px Georgia,serif';g.fillText('Canal Palavra de Salvação',W/2,H-110)}
+function blob(cb){cv.toBlob(cb,'image/png')}
+bt.onclick=function(){var q=vd.querySelector('q'),b=vd.querySelector('b');txt=q?q.textContent.replace(/[“”"]/g,'').trim():'';ref=b?b.textContent.trim():'';if(!txt)return;draw();
+document.getElementById('svw').href='https://wa.me/?text='+encodeURIComponent('“'+txt+'” — '+ref+'\n\nPalavra de Salvação: '+location.href.split('#')[0]);msg.textContent='';d.showModal()};
+document.getElementById('svx').onclick=function(){d.close()};d.addEventListener('click',function(e){if(e.target===d)d.close()});
+document.getElementById('svd').onclick=function(){blob(function(b){try{var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='versiculo-palavra-de-salvacao.png';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},3000);msg.textContent='Se não baixar, toque e segure na imagem para salvar.'}catch(e){msg.textContent='Toque e segure na imagem para salvar.'}})};
+document.getElementById('svs').onclick=function(){blob(function(b){var f=new File([b],'versiculo.png',{type:'image/png'});var data={files:[f],text:'“'+txt+'” — '+ref+' · Palavra de Salvação'};
+if(navigator.canShare&&navigator.canShare(data)){navigator.share(data).catch(function(){})}else if(navigator.share){navigator.share({text:data.text,url:location.href.split('#')[0]}).catch(function(){})}else{msg.textContent='Seu navegador não compartilha direto: use WhatsApp ou Baixar.'}})};
 }catch(e){}})()</script>
 </body></html>
