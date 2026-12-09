@@ -748,7 +748,7 @@ const IK={youtube:`<svg class="ik" viewBox="0 0 24 24" width="22" height="22" fi
 const mes=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dtx=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?(+m[3])+' de '+mes[+m[2]-1]+' de '+m[1]:''};
-function canGo(){const sel=$('cxsel'),sub=$('cxsub'),ck=$('cxck'),go=$('cxgo');if(!go)return;go.disabled=!(sel&&sel.value&&sub&&sub.checked&&(em==='in'||(ck&&ck.checked)))}
+function canGo(){const sel=$('cxsel'),sub=$('cxsub'),ck=$('cxck'),go=$('cxgo');if(!go)return;go.disabled=false}
 let cvOk=false;
 
 const best=i=>{const v=S.g('cu|m|'+CM[i].id);return v===''?-1:Math.max(0,Math.min(NQ,parseInt(v,10)||0))};
@@ -838,7 +838,7 @@ ${nw?'<label class="cxnm">Seu nome<input id="cxnm" maxlength="80" autocomplete="
 <label class="cxnm">Senha${nw?' (6 a 72 caracteres)':''}<input id="cxpw" type="password" maxlength="72" autocomplete="${nw?'new-password':'current-password'}"></label>
 ${nw?'<label class="cxck"><input type="checkbox" id="cxck"><span>Confirmo que quero fazer o Curso de Teologia e conheço as regras acima.</span></label>':''}
 <div class="cxmsg" id="cxem-msg" role="alert" aria-live="assertive"></div>
-<div class="cxa"><button type="button" class="btn" id="cxgo" disabled>${nw?'🎓 Criar conta e iniciar':'🔓 Entrar'}</button><button type="button" class="btn o" data-a="back">Agora não</button></div>`}
+<div class="cxa"><button type="button" class="btn" id="cxgo">${nw?'🎓 Criar conta e iniciar':'🔓 Entrar'}</button><button type="button" class="btn o" data-a="back">Agora não</button></div>`}
 function vCert(){
  const nm=S.g('cu|nm');
  return `<p>Parabéns por concluir os ${N} módulos! Preencha os dados que devem aparecer no certificado.</p>
@@ -968,7 +968,9 @@ cdb.addEventListener('click',e=>{
  if(t.id==='cxgo'){
   if(busy)return;
   const nw=em==='new',box=$('cxem-msg');
-  canGo();if(t.disabled)return;
+  const _sel=$('cxsel'),_sub=$('cxsub'),_ck=$('cxck'),_e0=($('cxem').value||'').trim(),_p0=$('cxpw').value||'',_n0=nw?($('cxnm').value||'').trim():'';
+  const _m=!(_sel&&_sel.value)?'Escolha o canal em que você se inscreveu (YouTube, Instagram ou TikTok).':!(_sub&&_sub.checked)?'Marque a confirmação de que você se inscreveu no canal.':nw&&_n0.length<3?'Digite seu nome completo (mínimo 3 letras).':!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(_e0)?'Digite um e-mail válido.':!_p0?'Digite sua senha.':nw&&(_p0.length<6||_p0.length>72)?'A senha precisa ter de 6 a 72 caracteres.':nw&&!(_ck&&_ck.checked)?'Marque a confirmação de que quer fazer o curso e conhece as regras.':'';
+  if(_m){box.textContent=_m;box.scrollIntoView({block:'nearest'});return}
   const email=($('cxem').value||'').trim(),pw=$('cxpw').value||'',nm=nw?($('cxnm').value||'').trim():'';
   busy=true;t.disabled=true;box.textContent='Conectando...';
   (nw?rpc('course_signup',{p_name:nm,p_email:email,p_password:pw}):rpc('course_login',{p_email:email,p_password:pw})).then(r=>{
