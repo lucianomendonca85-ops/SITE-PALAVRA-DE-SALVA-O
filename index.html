@@ -725,7 +725,7 @@ const enr=()=>tok()?{n:S.g('cu|nm')}:null;
 function sync(st){
  for(let i=0;i<N;i++){S.s('cu|m|'+CM[i].id,'');S.s('cu|a|'+CM[i].id,'')}
  if(st&&st.name)S.s('cu|nm',st.name);
- S.s('cu|cf',st&&st.confirmed?'1':'');S.s('cu|em',(st&&st.email)||'');
+ S.s('cu|cf',st&&st.confirmed?'1':'');if(st){S.s('cu|d0',st.started_on||'');S.s('cu|d1',st.completed_on||'')}S.s('cu|em',(st&&st.email)||'');
  (st&&st.progress||[]).forEach(p=>{const i=p.module-1;if(i>=0&&i<N){S.s('cu|m|'+CM[i].id,String(p.best));S.s('cu|a|'+CM[i].id,String(p.attempts))}});
 }
 function dropLocal(){S.k().filter(k=>k.indexOf('cu|')===0).forEach(k=>S.s(k,''))}
@@ -844,27 +844,62 @@ function vCert(){
  const nm=S.g('cu|nm');
  return `<p>Parabéns por concluir os ${N} módulos! Preencha os dados que devem aparecer no certificado.</p>
 <label class="cxnm">Nome completo<input id="cxcn" maxlength="80" autocomplete="name" value="${esc(nm)}"></label>
-<label class="cxnm">Data de conclusão<input id="cxcd" type="date" value="${hoje()}" max="${hoje()}"></label>
+<label class="cxnm">Data de início do curso<input id="cxci" type="date" value="${S.g('cu|d0')||''}" max="${hoje()}"></label>
+<label class="cxnm">Data de término (conclusão)<input id="cxcd" type="date" value="${S.g('cu|d1')||hoje()}" max="${hoje()}"></label>
+<p class="cxhint">Confira as datas: elas aparecem no certificado como período de estudo.</p>
 <div class="cxmsg" id="cxcm" role="alert"></div>
 <div class="cxa"><button type="button" class="btn" data-a="cert-go">🏆 Gerar certificado</button><button type="button" class="btn o" data-a="back">Voltar</button></div>
 <div id="cxcv" class="cxcv" hidden></div>`}
-function drawCert(name,dt){
+const FF='Georgia,serif';
+function lgImg(){const im=document.querySelector('header img, img.lg');return im&&im.complete&&im.naturalWidth?im:null}
+function wmk(g,W,H){const im=lgImg();if(!im)return;const w=860,h=w*im.naturalHeight/im.naturalWidth;g.save();g.globalAlpha=.055;g.drawImage(im,(W-w)/2,(H-h)/2+10,w,h);g.restore()}
+function frame(g,W,H){g.fillStyle='#fffaf0';g.fillRect(0,0,W,H);wmk(g,W,H);g.strokeStyle='#b8862b';g.lineWidth=14;g.strokeRect(40,40,W-80,H-80);g.lineWidth=3;g.strokeRect(70,70,W-140,H-140)}
+function certCode(parts){let h=2166136261;const t=parts.join('|');for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}const x=h.toString(16).toUpperCase().padStart(8,'0');return 'PS-'+x.slice(0,4)+'-'+x.slice(4)}
+function gradeRows(){return CM.map((m,i)=>{const v=S.g('cu|m|'+m.id);const n=v===''||v==null?NaN:+v;return {n:i+1,t:m.t,g:isNaN(n)?null:n}})}
+function drawCert(name,dt,d0){
  const W=1600,H=1130,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
- g.fillStyle='#fffaf0';g.fillRect(0,0,W,H);
- g.strokeStyle='#b8862b';g.lineWidth=14;g.strokeRect(40,40,W-80,H-80);g.lineWidth=3;g.strokeRect(70,70,W-140,H-140);
- g.textAlign='center';g.fillStyle='#3a2a10';
+ frame(g,W,H);g.textAlign='center';
  const fit=(t,max,fam,w,min)=>{let z=max;do{g.font=fam.replace('#',z);z-=2}while(g.measureText(t).width>w&&z>min)};
- g.fillStyle='#b8862b';g.font='bold 34px Georgia,serif';g.fillText('CANAL PALAVRA DE SALVAÇÃO',W/2,200);
- g.fillStyle='#3a2a10';g.font='bold 96px Georgia,serif';g.fillText('Certificado de Conclusão',W/2,330);
- g.font='italic 34px Georgia,serif';g.fillText('Certificamos que',W/2,440);
- g.fillStyle='#7a4e0a';fit(name,86,'italic bold #px Georgia,serif',1200,40);g.fillText(name,W/2,560);
- g.strokeStyle='#b8862b';g.lineWidth=2;g.beginPath();g.moveTo(300,590);g.lineTo(W-300,590);g.stroke();
- g.fillStyle='#3a2a10';g.font='34px Georgia,serif';
- g.fillText('concluiu o Curso de Teologia, com aprovação nos '+N+' módulos,',W/2,680);
- g.fillText('em '+dt+'.',W/2,735);
- g.font='italic 28px Georgia,serif';g.fillStyle='#6b5a3a';g.fillText('“Lâmpada para os meus pés é a tua palavra.” (Salmos 119:105)',W/2,860);
- g.font='22px Georgia,serif';g.fillText('Certificado de estudo livre do canal, sem validade acadêmica oficial.',W/2,985);
- g.fillText('Palavra de Salvação · Pr. Luciano Mendonça',W/2,1022);
+ const im=lgImg();if(im){const h=118,w=h*im.naturalWidth/im.naturalHeight;g.drawImage(im,(W-w)/2,84,w,h)}
+ g.fillStyle='#b8862b';g.font='bold 30px '+FF;g.fillText('CANAL PALAVRA DE SALVAÇÃO',W/2,240);
+ g.fillStyle='#3a2a10';g.font='bold 92px '+FF;g.fillText('Certificado de Conclusão',W/2,350);
+ g.font='italic 32px '+FF;g.fillText('Certificamos que',W/2,436);
+ g.fillStyle='#7a4e0a';fit(name,84,'italic bold #px '+FF,1200,40);g.fillText(name,W/2,545);
+ g.strokeStyle='#b8862b';g.lineWidth=2;g.beginPath();g.moveTo(300,572);g.lineTo(W-300,572);g.stroke();
+ g.fillStyle='#3a2a10';g.font='33px '+FF;
+ g.fillText('concluiu o Curso de Teologia, com aprovação nos '+N+' módulos,',W/2,646);
+ g.fillText(d0===dt?'em '+dt+'.':'no período de '+d0+' a '+dt+'.',W/2,698);
+ g.font='italic 26px '+FF;g.fillStyle='#6b5a3a';g.fillText('“Lâmpada para os meus pés é a tua palavra.” (Salmos 119:105)',W/2,775);
+ const rows=gradeRows(),code=certCode([name,d0,dt].concat(rows.map(r=>r.g)));
+ g.strokeStyle='#3a2a10';g.lineWidth=2;
+ g.beginPath();g.moveTo(230,925);g.lineTo(730,925);g.moveTo(870,925);g.lineTo(1370,925);g.stroke();
+ g.fillStyle='#1d3a8a';g.font='italic 56px "Brush Script MT","Segoe Script","Lucida Handwriting",cursive,'+FF;g.fillText('Luciano Mendonça',480,902);
+ g.fillStyle='#3a2a10';g.font='bold 24px '+FF;g.fillText('Assinatura digital do canal',480,962);
+ g.font='20px '+FF;g.fillStyle='#6b5a3a';g.fillText('Pr. Luciano Mendonça · Código '+code,480,992);
+ g.fillStyle='#3a2a10';g.font='bold 24px '+FF;g.fillText('Assinatura do aluno',1120,962);
+ g.font='20px '+FF;g.fillStyle='#6b5a3a';g.fillText(name,1120,992);
+ g.font='19px '+FF;g.fillText('Certificado de estudo livre do canal, sem validade acadêmica oficial.',W/2,1034);
+ return c;
+}
+function drawBack(name,dt,d0){
+ const W=1600,H=1130,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ frame(g,W,H);g.textAlign='center';
+ const rows=gradeRows(),code=certCode([name,d0,dt].concat(rows.map(r=>r.g)));
+ g.fillStyle='#b8862b';g.font='bold 28px '+FF;g.fillText('CANAL PALAVRA DE SALVAÇÃO · CURSO DE TEOLOGIA',W/2,140);
+ g.fillStyle='#3a2a10';g.font='bold 62px '+FF;g.fillText('Boletim de Notas',W/2,214);
+ g.font='italic 28px '+FF;g.fillText(name+' · período de '+d0+' a '+dt,W/2,262);
+ const colX=[110,830],colW=660,y0=312,rh=46;
+ const fitT=(t,w)=>{g.font='22px '+FF;let x=t;while(g.measureText(x).width>w&&x.length>4)x=x.slice(0,-2);return x===t?t:x.trim()+'…'};
+ rows.forEach((r,k)=>{const col=k<14?0:1,row=k<14?k:k-14,x=colX[col],y=y0+row*rh;
+  if(row%2===0){g.fillStyle='rgba(184,134,43,.12)';g.fillRect(x,y-32,colW,rh)}
+  g.textAlign='left';g.fillStyle='#3a2a10';g.font='bold 22px '+FF;g.fillText(String(r.n).padStart(2,'0'),x+10,y);
+  g.font='22px '+FF;g.fillText(fitT(r.t,colW-170),x+58,y);
+  g.textAlign='right';g.font='bold 24px '+FF;g.fillStyle=r.g==null?'#9a8a6a':'#7a4e0a';g.fillText(r.g==null?'—':r.g.toFixed(1).replace('.',','),x+colW-14,y)});
+ const ns=rows.filter(r=>r.g!=null).map(r=>r.g),avg=ns.length?ns.reduce((a,b)=>a+b,0)/ns.length:0;
+ g.textAlign='center';g.fillStyle='#3a2a10';g.font='bold 32px '+FF;
+ g.fillText('Média final: '+avg.toFixed(1).replace('.',',')+' (de 10,0) · Aproveitamento: '+Math.round(avg*10)+'%',W/2,985);
+ g.font='19px '+FF;g.fillStyle='#6b5a3a';
+ g.fillText('Nota de cada módulo = melhor resultado na prova (0 a 10); aprovação com no mínimo 7,0. Código do certificado: '+code,W/2,1030);
  return c;
 }
 function vStudy(m){
@@ -983,13 +1018,15 @@ cdb.addEventListener('click',e=>{
  if(a==='em-new'||a==='em-in'){em=a==='em-new'?'new':'in';render();return}
  if(a==='cert'){if(done()===N)openDlg('cert');return}
  if(a==='cert-go'){
-  const n=($('cxcn').value||'').trim(),d=$('cxcd').value,box=$('cxcm');
+  const n=($('cxcn').value||'').trim(),d=$('cxcd').value,d0=$('cxci').value,box=$('cxcm');
   if(n.length<3){box.textContent='Digite seu nome completo (mínimo 3 letras).';return}
-  if(!dtx(d)){box.textContent='Escolha a data de conclusão.';return}
-  box.textContent='';const cv=drawCert(n,dtx(d)),w=$('cxcv');w.hidden=false;w.innerHTML='';cv.setAttribute('aria-label','Certificado de conclusão de '+n);w.appendChild(cv);
-  const bt=document.createElement('div');bt.className='cxa';bt.innerHTML='<button type="button" class="btn" data-a="cert-dl">⬇ Baixar imagem (PNG)</button><button type="button" class="btn o" data-a="cert-pr">🖨 Imprimir</button>';w.appendChild(bt);cvOk=true;w.scrollIntoView({block:'nearest'});return}
- if(a==='cert-dl'){const cv=$('cxcv').querySelector('canvas');if(!cv)return;cv.toBlob(b=>{const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download='certificado-curso-teologia.png';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)});return}
- if(a==='cert-pr'){const cv=$('cxcv').querySelector('canvas');if(!cv)return;const w=window.open('','_blank');if(!w)return;w.document.write('<title>Certificado</title><style>@page{size:landscape;margin:0}body{margin:0}img{width:100%}</style><img src="'+cv.toDataURL('image/png')+'" onload="print()">');w.document.close();return}
+  if(!dtx(d0)){box.textContent='Escolha a data de início do curso.';return}
+  if(!dtx(d)){box.textContent='Escolha a data de término (conclusão).';return}
+  if(d0>d){box.textContent='A data de início não pode ser depois da data de término.';return}
+  box.textContent='';const cv=drawCert(n,dtx(d),dtx(d0)),cb=drawBack(n,dtx(d),dtx(d0)),w=$('cxcv');w.hidden=false;w.innerHTML='';cv.setAttribute('aria-label','Certificado de conclusão de '+n+' (frente)');cb.setAttribute('aria-label','Boletim de notas de '+n+' (verso)');w.appendChild(cv);const cp=document.createElement('p');cp.className='cxhint';cp.textContent='Verso: boletim de notas';w.appendChild(cp);w.appendChild(cb);
+  const bt=document.createElement('div');bt.className='cxa';bt.innerHTML='<button type="button" class="btn" data-a="cert-dl">⬇ Baixar frente (PNG)</button><button type="button" class="btn" data-a="cert-dl2">⬇ Baixar verso (PNG)</button><button type="button" class="btn o" data-a="cert-pr">🖨 Imprimir frente e verso</button>';w.appendChild(bt);cvOk=true;w.scrollIntoView({block:'nearest'});return}
+ if(a==='cert-dl'||a==='cert-dl2'){const cv=$('cxcv').querySelectorAll('canvas')[a==='cert-dl'?0:1];if(!cv)return;cv.toBlob(b=>{const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=a==='cert-dl'?'certificado-curso-teologia.png':'boletim-curso-teologia.png';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)});return}
+ if(a==='cert-pr'){const cs=$('cxcv').querySelectorAll('canvas');if(cs.length<2)return;const w=window.open('','_blank');if(!w)return;w.document.write('<title>Certificado</title><style>@page{size:landscape;margin:0}body{margin:0}img{width:100%;display:block;page-break-after:always}img:last-child{page-break-after:auto}</style><img src="'+cs[0].toDataURL('image/png')+'"><img src="'+cs[1].toDataURL('image/png')+'" onload="print()">');w.document.close();return}
  if(a==='back')hide();
  else if(a==='exam')startExam(vm);
  else if(a==='mod'){openDlg('mod',+t.dataset.m)}
