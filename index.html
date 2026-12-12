@@ -1157,4 +1157,39 @@ if(!seen&&!location.hash&&matchMedia&&!/bot|crawl|headless/i.test(navigator.user
 var sh=document.getElementById('shs');if(sh)sh.onclick=function(){var u=location.href.split('#')[0],m='Conheça o site do Canal Palavra de Salvação: Bíblia, estudos, curso de teologia gratuito e desafio de 7 dias de leitura. 📖';if(navigator.share)navigator.share({title:'Palavra de Salvação',text:m,url:u}).catch(function(){});else window.open('https://wa.me/?text='+encodeURIComponent(m+' '+u),'_blank')};
 var f=document.querySelector('footer');if(f){var a=document.createElement('p');a.innerHTML='<a href="#inicio" id="trf">Ver a visita guiada de novo</a>';f.appendChild(a);document.getElementById('trf').onclick=function(e){e.preventDefault();window.tour()}}
 }catch(e){}})()</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+<style id="fx">
+:root{--fa:#58e0ff;--fb:#8b5cf6;--fg:#ffd45e;--fo:.75;--fgrid:rgba(255,255,255,.045)}
+:root[data-theme=light]{--fa:#0a8fbf;--fb:#7c4ddb;--fg:#c8861a;--fo:.32;--fgrid:rgba(18,32,74,.05)}
+@media(prefers-color-scheme:light){:root:not([data-theme]){--fa:#0a8fbf;--fb:#7c4ddb;--fg:#c8861a;--fo:.22;--fgrid:rgba(18,32,74,.05)}}
+body{position:relative}
+body::before{content:"";position:fixed;inset:-20% -10%;z-index:-2;pointer-events:none;opacity:var(--fo);background:radial-gradient(40% 35% at 12% 18%,var(--fb),transparent 70%),radial-gradient(38% 34% at 88% 12%,var(--fa),transparent 70%),radial-gradient(45% 40% at 70% 90%,var(--fg),transparent 72%);animation:fxa 28s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(var(--fgrid) 1px,transparent 1px),linear-gradient(90deg,var(--fgrid) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 25%,transparent 78%);mask-image:radial-gradient(ellipse at 50% 30%,#000 25%,transparent 78%)}
+@keyframes fxa{to{transform:translate3d(3%,4%,0) scale(1.08) rotate(3deg)}}
+section h2{font-family:"Space Grotesk",Inter,system-ui,sans-serif;letter-spacing:-.02em;background:linear-gradient(90deg,var(--tx) 0%,var(--fg) 55%,var(--fa) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.cd,.panel,.bk,.rcard,.tc,.nc,.fs,details{position:relative;border:1px solid color-mix(in srgb,var(--fg) 35%,transparent);background:color-mix(in srgb,var(--cd) 70%,transparent);box-shadow:0 10px 30px -14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,border-color .35s}
+@media(min-width:900px){.cd,.panel,.bk,.rcard,.tc,.nc,.fs{-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}}
+.cd::before,.panel::before,.bk::before,.rcard::before,.tc::before,.nc::before,.fs::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(320px circle at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--fg) 26%,transparent),transparent 60%)}
+@media(hover:hover){.cd:hover,.panel:hover,.bk:hover,.rcard:hover,.tc:hover,.nc:hover,.fs:hover{transform:translateY(-4px);border-color:var(--fa);box-shadow:0 18px 40px -16px color-mix(in srgb,var(--fa) 55%,transparent),0 0 0 1px color-mix(in srgb,var(--fa) 40%,transparent)}.cd:hover::before,.panel:hover::before,.bk:hover::before,.rcard:hover::before,.tc:hover::before,.nc:hover::before,.fs:hover::before{opacity:1}details:hover{border-color:var(--fa)}}
+.btn:not(.o){position:relative;overflow:hidden;box-shadow:0 8px 28px rgba(224,174,74,.4),0 0 0 1px rgba(255,255,255,.25) inset}
+.btn:not(.o)::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:fxs 4.5s ease-in-out infinite}
+@keyframes fxs{0%,60%{left:-60%}100%{left:130%}}
+.btn:hover{transform:translateY(-2px)}.btn{vertical-align:middle}#inicio{position:relative;isolation:isolate}#inicio::before{content:"";position:absolute;left:50%;top:4%;width:min(640px,92vw);aspect-ratio:1;margin-left:calc(min(640px,92vw)/-2);border-radius:50%;background:conic-gradient(from 0deg,transparent,var(--fa),transparent 30%,var(--fg),transparent 60%,var(--fb),transparent);filter:blur(72px);opacity:.42;z-index:-1;pointer-events:none;animation:fxrot 22s linear infinite}@keyframes fxrot{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#inicio::before{animation:none}}
+#inicio .lg{filter:drop-shadow(0 0 26px rgba(255,200,80,.5)) drop-shadow(0 0 60px color-mix(in srgb,var(--fa) 45%,transparent));animation:fxf 7s ease-in-out infinite}
+@keyframes fxf{50%{transform:translateY(-10px)}}
+#inicio h1{background-size:200% auto;animation:fxh 8s linear infinite}
+@keyframes fxh{to{background-position:200% center}}
+header{-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);box-shadow:0 1px 0 color-mix(in srgb,var(--fa) 40%,transparent),0 8px 30px -12px rgba(0,0,0,.6)}
+.fxr{opacity:0;transform:translateY(26px) scale(.985);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.fxr.fxin{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){body::before,.btn:not(.o)::after,#inicio .lg,#inicio h1{animation:none}.fxr{opacity:1;transform:none;transition:none}.cd:hover,.panel:hover,.bk:hover{transform:none}}
+</style>
+<script>(function(){try{
+var rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+var Q='section .cd,section .panel,section .bk,section .rcard,section .tc,section .nc,section .fs,section>h2,section>.lead,section>p,section .dd,section details';
+if(!rm&&'IntersectionObserver' in window){var vh=innerHeight,els=[].slice.call(document.querySelectorAll(Q)).filter(function(e){var r=e.getBoundingClientRect();return r.top>vh*.95});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('fxin');io.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px',threshold:.05});
+els.forEach(function(e,i){if(e.closest('dialog,#cur,.cxb'))return;e.classList.add('fxr');e.style.transitionDelay=(i%4)*60+'ms';io.observe(e)})}
+if(matchMedia('(hover:hover)').matches){document.addEventListener('pointermove',function(ev){var c=ev.target.closest&&ev.target.closest('.cd,.panel,.bk,.rcard,.tc,.nc,.fs');if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty('--mx',(ev.clientX-r.left)+'px');c.style.setProperty('--my',(ev.clientY-r.top)+'px')},{passive:true})}
+}catch(e){}})()</script>
 </body></html>
