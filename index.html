@@ -312,7 +312,7 @@ footer{padding-bottom:104px}
 
 <button type="button" id="fl" class="fl" aria-label="Voltar ao topo" title="Voltar ao topo" tabindex="-1"><span class="fh" aria-hidden="true"></span><img id="flg" alt=""></button><button class="btn fab" onclick="dv()" aria-haspopup="dialog">❓ Dúvidas</button>
 <dialog id="dv" aria-labelledby="dvt"><div class="dvh"><h3 id="dvt">Dúvidas</h3><button class="dvx" data-x aria-label="Fechar">✕</button></div>
-<div class="dvb"><div class="mail"><h4>Escreva para o canal</h4><p>Tem uma dúvida ou sugestão? Envie a sua mensagem por e-mail:</p><a class="nm" href="mailto:canalpalavradesalvacao33@gmail.com" title="Enviar e-mail para o canal"><span aria-hidden="true">✉️</span> canalpalavradesalvacao33<wbr>@gmail.com</a><div><button type="button" class="mcp" onclick="mcopy()">📋 Copiar e-mail</button></div><small id="mm" role="status"></small></div><div class="vst" id="vst" aria-live="polite"><h4>📊 Quantas pessoas visitam o site</h4><div class="vbig"><b id="vv">…</b><span>visitantes únicos</span></div><div class="vrow"><div><b id="vt">…</b><small>visitas no total</small></div><div><b id="vh">…</b><small>hoje</small></div><div><b id="vw">…</b><small>últimos 7 dias</small></div></div><small class="vnt">Contagem simples e anônima: cada aparelho conta no máximo uma vez por dia, sem guardar nome nem e-mail.</small></div><h4>Perguntas frequentes</h4><div id="fq"></div>
+<div class="dvb"><div class="mail"><h4>Escreva para o canal</h4><p>Tem uma dúvida ou sugestão? Envie a sua mensagem por e-mail:</p><a class="nm" href="mailto:canalpalavradesalvacao33@gmail.com" title="Enviar e-mail para o canal"><span aria-hidden="true">✉️</span> canalpalavradesalvacao33<wbr>@gmail.com</a><div><button type="button" class="mcp" onclick="mcopy()">📋 Copiar e-mail</button></div><small id="mm" role="status"></small></div><h4>Perguntas frequentes</h4><div id="fq"></div>
 </div></dialog>
 <dialog id="cn" aria-labelledby="cnt"><div class="dvh"><h3 id="cnt">Siga o canal</h3><button class="dvx" data-x aria-label="Fechar">✕</button></div>
 <div class="dvb"><div class="dvc" style="margin-top:14px"><h4 style="margin-top:0">Inscreva-se no Canal Palavra de Salvação</h4><p>Acompanhe as mensagens e os estudos do canal nas redes sociais.</p>
@@ -1050,7 +1050,6 @@ dlg.addEventListener('cancel',e=>{e.preventDefault();closeDlg()});
 dlg.addEventListener('close',()=>{view='';ex=null;rs=null;lv=false;renderCur()});
 try{const q=new URLSearchParams(location.search).get('confirmado');if(q!==null){history.replaceState(null,'',location.pathname+location.hash);msg=q==='1'?(tok()?'✅ E-mail confirmado! Seu curso está liberado.':'✅ E-mail confirmado! Entre na sua conta para começar o curso.'):'⚠️ Link inválido ou vencido. Entre na sua conta e peça o reenvio do e-mail.'}}catch(e){}
 renderCur();
-rpc('course_count',{}).then(n=>{if(typeof n!=='number')return;CNT=n;const el=document.getElementById('stn');if(el){neon(el,n)}renderCur()}).catch(()=>{});
 if(tok())rpc('course_me',{p_token:tok()}).then(st=>{sync(st);renderCur()}).catch(e=>{if(e.code==='sessao_invalida'){S.s('cu|tk','');renderCur()}});
 })();
 
@@ -1199,7 +1198,6 @@ var d=new Date(),today=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),last
 var fmt=function(n){return Number(n).toLocaleString('pt-BR')};
 function put(j){if(!j)return;var m={vv:j.visitors,vt:j.visits,vh:j.today,vw:j.week};Object.keys(m).forEach(function(k){var e=document.getElementById(k);if(e)e.textContent=fmt(m[k])})}
 if(last!==today){rpc('site_hit',{p_vid:id()}).then(function(j){try{localStorage.setItem('ps|vd',today)}catch(e){}put(j)}).catch(function(){})}
-var o=window.dv;window.dv=function(){o();rpc('site_stats').then(put).catch(function(){var e=document.getElementById('vv');if(e&&e.textContent==='…')e.textContent='—'})};
 }catch(e){}})()</script>
 <style id="srmcss">
 #sermoes .srh{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
